@@ -1,3 +1,103 @@
+Cryptographic Key Hierarchy & Custody Policy
+Owner / Principal Authority: Robert Edward Evans (re1Lucky365, adpsnake7-beep, adpbetty)
+Effective Date: December 17, 2026
+Scope: Cryptographic signing, release sealing, database encryption key management, and isolated runtime execution across authorized repositories and local pipelines.
+1. Key Hierarchy Tiers
+Tier 0 — Master Root Authority (Offline / Hardware-Backed)
+Purpose: Authorizes, certifies, and revokes subordinate signing keys, trust anchors, and high-assurance custody records.
+Storage & Custody: Kept strictly offline and/or on hardware-backed security modules under the direct control of Robert Edward Evans. Never stored in Git repositories, cloud environment variables, or CI/CD runners.
+Usage: Invoked deliberately for major trust-anchor rotations, key revocations, or high-integrity archive sealing—never by routine background daemons.
+Tier 1 — Signing & Attestation Keys (SSH / GPG / Release Digests)
+Purpose: Signs Git commits, release tags, and SHA-256 checksum manifests (such as sealed .bundle backups and one-way-vault outputs) to verify authenticity and integrity.
+Storage & Custody: Protected with strong passphrases or hardware keys; public keys may be published where needed for verification, while private signing keys never enter plaintext files or commit history.
+Rotation & Revocation: Rotated on a regular schedule or immediately upon any suspected account or endpoint compromise.
+Tier 2 — Operational & Ephemeral Keys (OIDC / KMS / Session Credentials)
+Purpose: Authenticates short-lived CI/CD workflows (via OpenID Connect), manages database encryption at rest (via cloud KMS/HSM), and isolates runtime environments (systemd / containers).
+Storage & Custody: Injected at runtime through GitHub Environment Secrets, KMS/HSM policies, or isolated service configurations—never hardcoded in scripts, schemas, or logs.
+Scope & Lifetime: Scoped to the minimum necessary environment (staging or production) and task, with short lifetimes or automatic rotation.
+2. Database, Storage & Sealing Rules
+1. Encryption at Rest & In Transit: Primary databases, replicas, backups/snapshots, and encrypted local vaults use strong encryption at rest (such as AES-256 / TDE) and strict TLS in transit (sslmode=verify-full or engine equivalent).
+2. SHA-256 Checksums & Immutability: Every sealed manifest, release archive, or Git bundle records a SHA-256 digest and uses read-only permissions (chmod a-w) where applicable so prior records are not overwritten.
+3. Strict Separation of Secrets & PII: Passwords, recovery codes, private keys, SSNs, DOBs, and banking credentials are strictly excluded from repositories, workflow logs, and unencrypted storage.
+3. Compromise Response & Revocation
+1. Immediate Containment: If any account, device, or key is suspected of compromise, revoke active tokens/sessions/keys, rotate affected Tier 1 and Tier 2 credentials, and re-verify branch protection and collaborators.
+2. Factual Logging: Record what occurred, when (UTC), which identifiers or artifacts were affected, and the resulting SHA-256 hashes in your private evidence/recovery log without altering immutable historical records.
+3. Legal & Platform Escalation: Handle account recovery through official platform support and address legal or identity-theft matters through law enforcement, agencies, and legal counsel.
+Access Control & Security Governance Policy
+Owner / Principal Authority: Robert Edward Evans (re1Lucky365, adpsnake7-beep, adpbetty)
+Effective Date: December 17, 2026
+Scope: Authorized repositories, local ingestion pipelines, and governance archives (sovereign-global-law-hub, global-recovery-roadmap, one-way-vault, yt-sponsor-monitor-hub, ldaputils, secpolicy-validate, and client-separated creative work such as Brandy-lynn-snyder-studio).
+1. Core Principles (Default Deny & Least Privilege)
+1. Default Deny: Access to repositories, branches, deployment environments, secrets, and local vault directories is denied by default unless explicitly granted to a documented identity or role.
+2. Minimum Necessary Scope: Every human account, CI/CD runner, service principal, and automated script (ingest_and_seal.py, unified_diag_pipeline.py, master_auto_track.py, truth_finder_audit.py) must operate with only the permissions, network paths, and filesystem mounts required for its assigned task.
+3. Project Isolation: Internal security, legal-documentation, and recovery-tracking repositories must remain strictly separated from public-facing storefronts or client/creative repositories (such as Brandy-lynn-snyder-studio).
+2. GitHub Repository & Branch Protection
+1. Protected Branches (main & Release Branches):
+Require pull requests and passing CI status checks before merge.
+Require signed commits (SSH or GPG) where configured.
+Block force pushes, branch deletions, and unauthorized history rewrites.
+2. GitHub Environments & Approval Gates:
+Maintain separate staging and production environments.
+Require manual reviewer approval before production deployments or migrations execute.
+3. Supply-Chain & Secret Hygiene:
+Enable Dependabot, Secret Scanning (with push protection), CodeQL, Gitleaks, and Semgrep.
+Never commit passwords, API keys, recovery codes, SSNs, DOBs, or raw banking credentials into source code, commits, or workflow logs.
+Authenticate GitHub Actions to cloud providers via OpenID Connect (OIDC) instead of long-lived static keys.
+3. Cryptographic & Database Controls
+1. Key Hierarchy Separation:
+Tier 0 (Master Root Authority): Offline / hardware-backed custody retained strictly by the Principal; never stored in repositories or CI/CD variables.
+Tier 1 (Signing & Attestation): SSH/GPG commit-signing keys and release manifest signing keys, rotated on schedule or immediately upon suspected compromise.
+Tier 2 (Operational / Ephemeral): Short-lived OIDC tokens and cloud KMS/HSM keys scoped narrowly to specific environments.
+2. Encryption at Rest & In Transit:
+Enable AES-256 / TDE encryption at rest across primary databases, read replicas, temporary storage, and automated backups/snapshots.
+Enforce strict TLS in transit (sslmode=verify-full or engine equivalent) for all application and CI/CD migration connections.
+3. Immutability & Integrity:
+Sealed outputs and backup manifests must include a verified SHA-256 checksum and be locked down with read-only permissions (chmod a-w / 0440 where applicable).
+4. Offline Execution & Sandbox Boundaries
+1. Network Isolation: Offline ingestion and sealing services run with zero network egress (PrivateNetwork=yes under systemd or network_mode: "none" in containers).
+2. Filesystem Lockdown: Enforce ProtectSystem=strict, ProtectHome=yes, NoNewPrivileges=yes, read-only root filesystems, and explicit ReadWritePaths restricted strictly to vault databases and sealed manifest directories.
+3. Resource Limits: Apply explicit memory and CPU ceilings (MemoryMax, CPUQuota) to prevent runaway processes or resource exhaustion.
+5. Auditability, Revocation & Lawful Boundaries
+1. Periodic Access Audits: Regularly review GitHub collaborator lists, outside collaborators, personal access tokens, SSH/GPG keys, and authorized OAuth/GitHub Apps. Remove any unfamiliar or unnecessary access immediately.
+2. Authorized Scope Only: All repository governance, security auditing, and evidence indexing apply strictly to accounts, systems, and data owned by Robert Edward Evans or covered by explicit authorization.
+3. Proper Legal Channels: Factual logs, timelines, and SHA-256-hashed manifests serve internal organization and documentation; legal determinations, subpoenas, and enforcement actions belong exclusively to qualified legal counsel, courts, and lawful authorities.
+6. Licensing Scope
+Designated open-source code artifacts are dual-licensed under the MIT License and the Apache License, Version 2.0.
+Private evidentiary records, personal identifying information, third-party dependencies, and separately licensed creative works are excluded from open-source licensing.
+Claimant Legal Name: Robert Edward Evans
+Location: Washington, Indiana, USA
+Contact Email: [insert secure contact email]
+Relationship to Rights: Copyright Owner / Self
+
+Item 1
+- Action Type: [Results about you / Personal Info Removal / DMCA Copyright Removal]
+- Original Work / Source URL (if DMCA): [paste original URL or describe work]
+- Exact Infringing / Target URL: [paste exact page URL]
+- Factual Notes: [brief factual note, e.g., unauthorized use of photo or exposed email]
+
+Item 2
+- Action Type: [Results about you / Personal Info Removal / DMCA Copyright Removal]
+- Original Work / Source URL (if DMCA): [paste original URL or describe work]
+- Exact Infringing / Target URL: [paste exact page URL]
+- Factual Notes: [brief factual note]
+Claimant Legal Name: Robert Edward Evans
+Location: Washington, Indiana, USA
+Contact Email: [insert secure contact email]
+Relationship to Rights: Copyright Owner / Self
+
+Item 1
+- Action Type: [Results about you / Personal Info Removal / DMCA Copyright Removal]
+- Original Work / Source URL (if DMCA): [paste original URL or describe work]
+- Exact Infringing / Target URL: [paste exact page URL]
+- Factual Notes: [brief factual note, e.g., unauthorized use of photo or exposed email]
+
+Item 2
+- Action Type: [Results about you / Personal Info Removal / DMCA Copyright Removal]
+- Original Work / Source URL (if DMCA): [paste original URL or describe work]
+- Exact Infringing / Target URL: [paste exact page URL]
+- Factual Notes: [brief factual note]
+
+
 # SN120 Manager
 
 Flask/Jinja dashboard for managing and monitoring Bittensor subnet 120.
